@@ -24,6 +24,37 @@ def wrappers():
     )
 
 
+def test_manage_source_selection_uses_fork(tmp_path):
+    script = (ROOT / "manage.sh").read_text()
+    repo_line = next(
+        line for line in script.splitlines() if line.startswith("readonly REPOSITORY_URL=")
+    )
+    functions = script[
+        script.index("is_expected_repo_checkout()") : script.index("build_package_requirement()")
+    ]
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        [
+            "git", "-C", str(tmp_path), "remote", "add", "origin",
+            "https://github.com/Imperator4422/openhop_repeater.git",
+        ],
+        check=True,
+    )
+    probe = subprocess.run(
+        ["/bin/bash", "-c", repo_line + "\n" + functions + """
+            determine_package_source "$1/missing" dev
+            if is_expected_repo_checkout "$1"; then echo fork-recognized; fi
+        """, "test", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert probe.stdout.splitlines() == [
+        "git+https://github.com/Imperator4422/openhop_repeater.git@dev",
+        "fork-recognized",
+    ]
+
+
 @pytest.mark.parametrize("wrapper", wrappers(), ids=["install", "upgrade"])
 def test_wrapper_isolates_every_python_invocation(wrapper, tmp_path):
     commands = [
@@ -174,6 +205,20 @@ def test_root_helper_reports_service_provision_failure(monkeypatch):
 def test_wrapper_templates_are_identical():
     assert len(wrappers()) == 2
     assert wrappers()[0] == wrappers()[1]
+
+
+@pytest.mark.parametrize("wrapper", wrappers(), ids=["install", "upgrade"])
+def test_wrapper_uses_only_trusted_fork_for_package_and_radio_files(wrapper):
+    assert (
+        "openhop_repeater[hardware,mcp] @ "
+        "git+https://github.com/Imperator4422/openhop_repeater.git@${CHANNEL}"
+    ) in wrapper
+    assert (
+        'RADIO_BASE_URL="https://raw.githubusercontent.com/'
+        'Imperator4422/openhop_repeater/${CHANNEL}"'
+    ) in wrapper
+    assert "openhop-dev/openhop_repeater" not in wrapper
+    assert '[[ "$CHANNEL" =~ ^[a-zA-Z0-9._/-]{1,80}$ ]]' in wrapper
 
 
 @pytest.mark.parametrize("enabled, expected", [(False, 1), (True, 0), (None, 0)])

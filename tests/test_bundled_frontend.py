@@ -73,6 +73,25 @@ def test_bundle_has_verifiable_source_and_file_manifest():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_bundle_checker_rejects_another_ui_repository(tmp_path):
+    import json
+
+    bundle = tmp_path / "html"
+    shutil.copytree(BUNDLE, bundle)
+    manifest_path = bundle / "frontend-build.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["source"]["repository"] = "https://github.com/openhop-dev/openHop_RepeaterUI"
+    manifest_path.write_text(json.dumps(manifest))
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/check_frontend_bundle.py"), "--root", str(bundle)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "Unsupported frontend provenance" in result.stderr
+
+
 @pytest.mark.parametrize("mutation", ["changed", "missing", "extra", "symlink"])
 def test_bundle_checker_rejects_incomplete_or_stale_installation(tmp_path, mutation):
     bundle = tmp_path / "html"

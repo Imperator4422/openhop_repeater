@@ -6,7 +6,7 @@ set -Eeuo pipefail
 readonly SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/$(basename -- "${BASH_SOURCE[0]}")"
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 
-readonly REPOSITORY_URL="https://github.com/openhop-dev/openhop_repeater.git"
+readonly REPOSITORY_URL="https://github.com/Imperator4422/openhop_repeater.git"
 readonly DEFAULT_UPGRADE_REF="dev"
 readonly PACKAGE_DIST_NAME="openhop_repeater"
 readonly LOCK_FILE="/run/lock/openhop-repeater-manage.lock"
@@ -53,7 +53,7 @@ is_expected_repo_checkout() {
     remote_url="$(git -C "$source_dir" remote get-url origin 2>/dev/null || true)"
     [ -n "$remote_url" ] || return 1
     case "$remote_url" in
-        "$REPOSITORY_URL"|"${REPOSITORY_URL%.git}"|git@github.com:openhop-dev/openhop_repeater.git)
+        "$REPOSITORY_URL"|"${REPOSITORY_URL%.git}"|git@github.com:Imperator4422/openhop_repeater.git)
             return 0
             ;;
     esac
@@ -879,7 +879,7 @@ fi
 if "$VENV_PYTHON" -I -m pip install \
     --upgrade \
     --no-cache-dir \
-    "openhop_repeater[hardware,mcp] @ git+https://github.com/openhop-dev/openhop_repeater.git@${CHANNEL}"; then
+    "openhop_repeater[hardware,mcp] @ git+https://github.com/Imperator4422/openhop_repeater.git@${CHANNEL}"; then
     "$VENV_PYTHON" -I -c 'from repeater import service_utils; provision = getattr(service_utils, "ensure_native_allocator_default", None); provision and provision()'
     # Use the just-installed distribution, never a caller checkout or cwd.
     PLUGIN_UNIT=$("$VENV_PYTHON" -I -c 'from importlib.metadata import distribution; print(distribution("openhop_repeater").locate_file("repeater/plugins/openhop-plugin-manager.service"))')
@@ -894,7 +894,7 @@ if "$VENV_PYTHON" -I -m pip install \
         echo "[pymc-do-upgrade] WARNING: selected package does not ship a plugin-manager unit; older channels may not support plugins. Re-run manage.sh upgrade from a plugin-capable release if unexpected." >&2
     fi
     # Keep web/OTA updates aligned with manage.sh install/upgrade defaults.
-    RADIO_BASE_URL="https://raw.githubusercontent.com/openhop-dev/openhop_repeater/${CHANNEL}"
+    RADIO_BASE_URL="https://raw.githubusercontent.com/Imperator4422/openhop_repeater/${CHANNEL}"
     RADIO_STORAGE_DIR="/var/lib/openhop_repeater"
     mkdir -p "$RADIO_STORAGE_DIR"
     wget -qO "$RADIO_STORAGE_DIR/radio-settings.json" "${RADIO_BASE_URL}/radio-settings.json" 2>/dev/null || true
@@ -1431,7 +1431,7 @@ fi
 if "$VENV_PYTHON" -I -m pip install \
     --upgrade \
     --no-cache-dir \
-    "openhop_repeater[hardware,mcp] @ git+https://github.com/openhop-dev/openhop_repeater.git@${CHANNEL}"; then
+    "openhop_repeater[hardware,mcp] @ git+https://github.com/Imperator4422/openhop_repeater.git@${CHANNEL}"; then
     "$VENV_PYTHON" -I -c 'from repeater import service_utils; provision = getattr(service_utils, "ensure_native_allocator_default", None); provision and provision()'
     # Use the just-installed distribution, never a caller checkout or cwd.
     PLUGIN_UNIT=$("$VENV_PYTHON" -I -c 'from importlib.metadata import distribution; print(distribution("openhop_repeater").locate_file("repeater/plugins/openhop-plugin-manager.service"))')
@@ -1446,7 +1446,7 @@ if "$VENV_PYTHON" -I -m pip install \
         echo "[pymc-do-upgrade] WARNING: selected package does not ship a plugin-manager unit; older channels may not support plugins. Re-run manage.sh upgrade from a plugin-capable release if unexpected." >&2
     fi
     # Keep web/OTA updates aligned with manage.sh install/upgrade defaults.
-    RADIO_BASE_URL="https://raw.githubusercontent.com/openhop-dev/openhop_repeater/${CHANNEL}"
+    RADIO_BASE_URL="https://raw.githubusercontent.com/Imperator4422/openhop_repeater/${CHANNEL}"
     RADIO_STORAGE_DIR="/var/lib/openhop_repeater"
     mkdir -p "$RADIO_STORAGE_DIR"
     wget -qO "$RADIO_STORAGE_DIR/radio-settings.json" "${RADIO_BASE_URL}/radio-settings.json" 2>/dev/null || true

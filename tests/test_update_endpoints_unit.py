@@ -42,6 +42,33 @@ def test_has_update_paths():
     assert ue._has_update("1.2.4.dev10", "1.2.4.dev12") is True
 
 
+def test_update_checks_query_only_fork_repository(monkeypatch):
+    urls = []
+
+    def fetch(url, timeout=10):
+        urls.append(url)
+        if "/tags?" in url:
+            return '[{"name": "1.0.0"}]'
+        if "/branches?" in url:
+            return '[{"name": "dev"}]'
+        if url.endswith("/pyproject.toml"):
+            return 'dynamic = ["version"]'
+        if "/compare/" in url:
+            return '{"ahead_by": 2, "commits": []}'
+        pytest.fail(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(ue, "_fetch_url", fetch)
+    assert ue._fetch_branches() == ["dev"]
+    assert ue._fetch_latest_version("dev") == "1.0.1.dev2"
+    assert ue._fetch_changelog("dev", "1.0.0") == []
+    assert urls
+    assert all(
+        url.startswith("https://api.github.com/repos/Imperator4422/openhop_repeater/")
+        or url.startswith("https://raw.githubusercontent.com/Imperator4422/openhop_repeater/")
+        for url in urls
+    )
+
+
 def test_fetch_url_success_and_rate_limit(monkeypatch):
     class _Resp:
         def __enter__(self):
@@ -610,7 +637,10 @@ def test_do_install_root_does_not_force_a_predicted_version(isolated_state, monk
     assert install, "expected a pip install from git"
     assert install[-1]["cmd"][:4] == ["/opt/openhop_repeater/venv/bin/python", "-I", "-m", "pip"]
     assert install[-1]["env"] == ue._native_upgrade_environment()
-    assert any("@dev" in str(x) for x in install[-1]["cmd"])
+    assert (
+        "openhop_repeater[hardware,mcp] @ "
+        "git+https://github.com/Imperator4422/openhop_repeater.git@dev"
+    ) in install[-1]["cmd"]
 
 
 def test_do_install_wrapper_call_omits_pretend_version(isolated_state, monkeypatch):

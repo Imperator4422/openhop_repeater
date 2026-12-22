@@ -154,7 +154,7 @@ sudo apt install git -y
 ### Clone The Repository
 
 ```bash
-git clone https://github.com/openhop-dev/openhop_repeater.git
+git clone --branch dev https://github.com/Imperator4422/openhop_repeater.git
 cd openhop_repeater
 ```
 
@@ -332,17 +332,21 @@ web interface.
 
 ### Web Interface
 
-The web interface can upgrade an installation or switch branches.
+The web interface can upgrade an installation or switch branches on
+`Imperator4422/openhop_repeater`. Select `dev` to follow this fork's development branch.
+The dashboard comes from the UI bundle committed to this backend branch; UI source
+changes must be [rebuilt and bundled](docs/frontend-packaging.md) before an update
+can deliver them.
 
 > [!NOTE]
 > Docker installs cannot be upgraded or branch-switched from the web interface.
 > Update the container image instead.
 
-Existing native installations must run the updated `sudo bash ./manage.sh upgrade`
-once as an administrator to replace the privileged OTA helper after the security
-update. Updating only the Python package or using the old web updater does not
-refresh that helper. This also applies the native allocator default and enables
-future web upgrades to maintain it. See
+Existing native installations must run the fork's `sudo bash ./manage.sh upgrade`
+once as an administrator to replace the privileged OTA helper. Until then, the
+old web updater may still install upstream. Updating only the Python package or
+using the old web updater does not refresh the helper. This also applies the native
+allocator default and enables future web upgrades to maintain it. See
 [native upgrade prerequisites](docs/plugins.md#native-upgrade-prerequisite).
 
 ![Upgrade](docs/webui-upgrade.png)
@@ -351,12 +355,13 @@ future web upgrades to maintain it. See
 
 ```bash
 cd openhop_repeater
+git pull --ff-only origin dev
 sudo bash ./manage.sh upgrade
 ```
 
 The upgrade script will:
 
-- Pull the latest code from the main branch
+- Install the code from the checkout (update it with `git pull` first)
 - Update application files
 - Upgrade Python dependencies if needed
 - Restart the service automatically
