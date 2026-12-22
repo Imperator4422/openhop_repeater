@@ -1,6 +1,7 @@
 # Bundling the default RepeaterUI
 
-The UI source lives in [openHop_RepeaterUI](https://github.com/openhop-dev/openHop_RepeaterUI).
+The UI source lives in [openHop_RepeaterUI](https://github.com/Imperator4422/openHop_RepeaterUI)
+on the `dev` branch.
 The backend distribution includes its **compiled production output** under
 `repeater/web/html`. Native `pip` installs, Debian packages and Docker builds package
 those files; they do not fetch or compile the standalone UI automatically.
@@ -11,7 +12,7 @@ matching backend. Do not hand-edit minified JavaScript or develop UI source here
 
 ## Build and stage a compatible UI
 
-Use a clean standalone UI checkout at the reviewed commit compatible with this
+Use a clean standalone UI checkout from the fork at the reviewed commit compatible with this
 backend. The current bundle records that immutable commit and its lockfile digest
 in `repeater/web/html/frontend-build.json`. Node 22 and npm are maintainer build
 tools only; repeaters do not need Node or a UI checkout to install the package.
