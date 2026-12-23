@@ -126,6 +126,7 @@ POLICY_GROUP_KINDS = {
 # GET    /api/hardware_stats - Get hardware statistics
 # GET    /api/hardware_processes - Get process information
 # GET    /api/validate_config - Validate config.yaml syntax and required settings
+# GET    /api/map_config - Get the shared map style URLs
 # POST   /api/restart_service - Restart the repeater service
 # GET    /api/openapi - Get OpenAPI specification
 
@@ -1720,6 +1721,25 @@ class APIEndpoints:
         except Exception as e:
             logger.error(f"Error serving site_info: {e}")
             return {"success": True, "site_name": ""}
+
+    @cherrypy.expose
+    @cherrypy.tools.json_out()
+    def map_config(self):
+        """Return the shared map style URLs."""
+        self._set_cors_headers()
+        if cherrypy.request.method != "GET":
+            cherrypy.response.headers["Allow"] = "GET"
+            raise cherrypy.HTTPError(405, "Method not allowed")
+        web = self.config.get("web") or {}
+        styles = {}
+        for key in ("map_style_dark_url", "map_style_light_url"):
+            value = web.get(key, "") if isinstance(web, dict) else ""
+            if not isinstance(value, str):
+                logger.error("web.%s must be a string", key)
+                cherrypy.response.status = 500
+                return self._error(f"web.{key} must be a string")
+            styles[key] = value
+        return self._success(styles)
 
     @cherrypy.expose
     @cherrypy.tools.json_out()

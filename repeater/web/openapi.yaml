@@ -4777,6 +4777,41 @@ paths:
               schema:
                 type: object
 
+  /map_config:
+    get:
+      tags: [System]
+      summary: Get the shared map style URLs
+      description: Returns empty strings when no map styles are configured.
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Map server configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  data:
+                    type: object
+                    required: [map_style_dark_url, map_style_light_url]
+                    properties:
+                      map_style_dark_url:
+                        type: string
+                        description: Dark MapLibre style URL, or an empty string when unset.
+                      map_style_light_url:
+                        type: string
+                        description: Light MapLibre style URL, or an empty string when unset.
+        '401':
+          description: Not authenticated
+        '500':
+          description: A configured map style URL is not a string
+
   /site_info:
     get:
       tags: [System]
